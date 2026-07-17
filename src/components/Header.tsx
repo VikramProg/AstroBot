@@ -1,4 +1,4 @@
-import { Moon, Sparkles } from 'lucide-react'
+import { Moon, Sparkles, X } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
 
 export default function Header() {
@@ -21,6 +21,15 @@ export default function Header() {
             <Sparkles className="h-3.5 w-3.5" />
             <span>Calculated 100% in your browser</span>
           </div>
+          <a
+            href="https://x.com/Eng_Vik_"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="X (Twitter) Profile"
+            className="p-1"
+          >
+            <X className="h-4 w-4 text-mystic-400/70 transition-colors hover:text-gold-400" />
+          </a>
           <ThemeToggle />
         </div>
       </div>
