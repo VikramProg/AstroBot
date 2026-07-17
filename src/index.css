@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cosmic-950: #05040a;
+  --color-cosmic-900: #0b0a14;
+  --color-cosmic-800: #13111f;
+  --color-cosmic-700: #1c1930;
+  --color-cosmic-600: #2a2547;
+  --color-mystic-500: #a855f7;
+  --color-mystic-400: #c084fc;
+  --color-mystic-300: #d8b4fe;
+  --color-gold-500: #d4af37;
+  --color-gold-400: #e6c85e;
+}
+
+body {
+  @apply bg-cosmic-950 text-mystic-300;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(168, 85, 247, 0.15), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 100%, rgba(212, 175, 55, 0.08), transparent);
+  min-height: 100vh;
+}
