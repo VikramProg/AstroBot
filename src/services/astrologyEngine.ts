@@ -135,6 +135,14 @@ function buildSignPosition(tropicalLongitude: number, ayanamsha: number) {
   }
 }
 
+/**
+ * House number (1-12) of a planet given its sidereal sign and the chart's
+ * ascendant sign, under the whole-sign house system used throughout this app.
+ */
+export function houseFromAscendant(sign: number, ascendantSign: number): number {
+  return ((sign - 1 - (ascendantSign - 1) + 12) % 12) + 1
+}
+
 export function calculateChart(birthDetails: BirthDetails): ChartData {
   const { utcDate, lat, lon } = birthDetails
   const observer = new Astronomy.Observer(lat, lon, 0)
@@ -143,10 +151,9 @@ export function calculateChart(birthDetails: BirthDetails): ChartData {
 
   const ascendantTropical = calculateAscendantTropicalLongitude(utcDate, observer)
   const ascPos = buildSignPosition(ascendantTropical, ayanamsha)
-  const ascendantSignIdx = ascPos.sign - 1
 
   function houseOf(planetSign: number): number {
-    return ((planetSign - 1 - ascendantSignIdx + 12) % 12) + 1
+    return houseFromAscendant(planetSign, ascPos.sign)
   }
 
   const planets: PlanetPosition[] = PLANET_BODIES.map(({ name, abbreviation, body }) => {
@@ -200,4 +207,34 @@ export function calculateChart(birthDetails: BirthDetails): ChartData {
     },
     planets,
   }
+}
+
+export interface SiderealPosition {
+  name: string
+  sign: number
+  signName: string
+}
+
+/**
+ * Sidereal sign of each of the 9 grahas for a given moment, with no observer
+ * needed (sign placement doesn't depend on the viewer's location) — used for
+ * transit (gochar) lookups against a natal chart's houses.
+ */
+export function calculateSiderealPositionsForDate(date: Date): SiderealPosition[] {
+  const ayanamsha = calculateLahiriAyanamsha(date)
+
+  const positions: SiderealPosition[] = PLANET_BODIES.map(({ name, body }) => {
+    const pos = buildSignPosition(tropicalLongitudeOf(body, date), ayanamsha)
+    return { name, sign: pos.sign, signName: pos.signName }
+  })
+
+  const rahuTropical = calculateMeanLunarNode(date)
+  const rahuPos = buildSignPosition(rahuTropical, ayanamsha)
+  positions.push({ name: 'Rahu', sign: rahuPos.sign, signName: rahuPos.signName })
+
+  const ketuTropical = normalize360(rahuTropical + 180)
+  const ketuPos = buildSignPosition(ketuTropical, ayanamsha)
+  positions.push({ name: 'Ketu', sign: ketuPos.sign, signName: ketuPos.signName })
+
+  return positions
 }

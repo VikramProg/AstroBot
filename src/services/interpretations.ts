@@ -20,18 +20,18 @@ const PLANET_SIGNIFICATION: Record<string, string> = {
 }
 
 const SIGN_TRAIT: Record<string, string> = {
-  Aries: 'a bold, pioneering',
-  Taurus: 'a steady, comfort-seeking',
-  Gemini: 'a curious, communicative',
-  Cancer: 'an emotional, protective',
-  Leo: 'a confident, expressive',
-  Virgo: 'an analytical, meticulous',
-  Libra: 'a diplomatic, harmony-seeking',
-  Scorpio: 'an intense, transformative',
-  Sagittarius: 'an adventurous, philosophical',
-  Capricorn: 'a disciplined, ambitious',
-  Aquarius: 'an unconventional, idealistic',
-  Pisces: 'an intuitive, compassionate',
+  Aries: 'bold, pioneering',
+  Taurus: 'steady, comfort-seeking',
+  Gemini: 'curious, communicative',
+  Cancer: 'emotional, protective',
+  Leo: 'confident, expressive',
+  Virgo: 'analytical, meticulous',
+  Libra: 'diplomatic, harmony-seeking',
+  Scorpio: 'intense, transformative',
+  Sagittarius: 'adventurous, philosophical',
+  Capricorn: 'disciplined, ambitious',
+  Aquarius: 'unconventional, idealistic',
+  Pisces: 'intuitive, compassionate',
 }
 
 const HOUSE_LIFE_AREA: Record<number, string> = {
@@ -49,33 +49,35 @@ const HOUSE_LIFE_AREA: Record<number, string> = {
   12: 'losses, expenditure, and spiritual liberation',
 }
 
-const HOUSE_ORDINAL: Record<number, string> = {
-  1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th', 6: '6th',
-  7: '7th', 8: '8th', 9: '9th', 10: '10th', 11: '11th', 12: '12th',
-}
-
 export interface PlanetInterpretation {
   planet: string
   sign: string
   house: number
-  text: string
+  signification: string
+  trait: string
+  lifeArea: string
 }
 
 function interpretPlanet(planet: PlanetPosition): PlanetInterpretation {
-  const text =
-    `${planet.name} in ${planet.signName} in your ${HOUSE_ORDINAL[planet.house]} house: ` +
-    `its influence over ${PLANET_SIGNIFICATION[planet.name]} expresses in ${SIGN_TRAIT[planet.signName]} way, ` +
-    `coloring ${HOUSE_LIFE_AREA[planet.house]}.`
-
-  return { planet: planet.name, sign: planet.signName, house: planet.house, text }
+  return {
+    planet: planet.name,
+    sign: planet.signName,
+    house: planet.house,
+    signification: PLANET_SIGNIFICATION[planet.name],
+    trait: SIGN_TRAIT[planet.signName],
+    lifeArea: HOUSE_LIFE_AREA[planet.house],
+  }
 }
 
 // --- Dosha detection ---
 
+export type DoshaSource = 'Lagna' | 'Moon' | 'Lagna and Moon'
+
 export interface DoshaResult {
   name: string
   present: boolean
-  description: string
+  house?: number
+  source?: DoshaSource
 }
 
 const MANGAL_DOSHA_HOUSES = new Set([1, 2, 4, 7, 8, 12])
@@ -89,14 +91,13 @@ function detectMangalDosha(chart: ChartData): DoshaResult {
   const fromMoon = MANGAL_DOSHA_HOUSES.has(houseFromMoon)
 
   const present = fromLagna || fromMoon
-  const source = fromLagna && fromMoon ? 'Lagna and Moon' : fromLagna ? 'Lagna' : 'Moon'
+  const source: DoshaSource = fromLagna && fromMoon ? 'Lagna and Moon' : fromLagna ? 'Lagna' : 'Moon'
 
   return {
     name: 'Mangal Dosha',
     present,
-    description: present
-      ? `Mars occupies your ${HOUSE_ORDINAL[mars.house]} house from ${source}, one of the positions classically associated with Mangal Dosha — often linked to friction in marital or partnership matters.`
-      : 'Mars is not placed in a house classically associated with Mangal Dosha from either Lagna or Moon.',
+    house: present ? mars.house : undefined,
+    source: present ? source : undefined,
   }
 }
 
@@ -109,13 +110,7 @@ function detectKaalSarpDosha(chart: ChartData): DoshaResult {
   const diffs = classicalPlanets.map((p) => normalize360(p.siderealLongitude - rahu.siderealLongitude))
   const present = diffs.every((d) => d < 180) || diffs.every((d) => d > 180)
 
-  return {
-    name: 'Kaal Sarp Dosha',
-    present,
-    description: present
-      ? 'All seven classical planets fall on one side of the Rahu-Ketu axis, the classical signature of Kaal Sarp Dosha — traditionally linked to delays followed by sudden turns of fortune.'
-      : 'The classical planets are spread across both sides of the Rahu-Ketu axis, so Kaal Sarp Dosha is not indicated.',
-  }
+  return { name: 'Kaal Sarp Dosha', present }
 }
 
 // --- Vimshottari Dasha ---
@@ -132,12 +127,52 @@ const DASHA_YEARS: Record<string, number> = {
 const NAKSHATRA_SPAN = 360 / 27
 const MS_PER_YEAR = 365.25 * 24 * 60 * 60 * 1000
 
+export interface AntardashaPeriod {
+  lord: string
+  startDate: Date
+  endDate: Date
+  current: boolean
+}
+
 export interface DashaPeriod {
   lord: string
   startDate: Date
   endDate: Date
   years: number
   current: boolean
+  antardashas: AntardashaPeriod[]
+}
+
+/**
+ * Subdivides a Mahadasha into its 9 Antardashas, cycling DASHA_LORD_ORDER
+ * starting from the Mahadasha's own lord, each sized proportionally
+ * (mahadashaYears * DASHA_YEARS[subLord] / 120). For the birth (first,
+ * partial) Mahadasha, this proportional split is applied to its
+ * already-truncated remaining span — a documented simplification; exact
+ * election of the partial antardasha-within-antardasha active at birth is
+ * out of scope for a "basic" reading.
+ */
+function calculateAntardashas(mahadashaLord: string, startDate: Date, years: number): AntardashaPeriod[] {
+  const now = new Date()
+  const startIdx = DASHA_LORD_ORDER.indexOf(mahadashaLord)
+  const antardashas: AntardashaPeriod[] = []
+  let cursor = startDate
+
+  for (let i = 0; i < 9; i++) {
+    const lord = DASHA_LORD_ORDER[(startIdx + i) % 9]
+    const subYears = (years * DASHA_YEARS[lord]) / 120
+    const subStart = cursor
+    const subEnd = new Date(subStart.getTime() + subYears * MS_PER_YEAR)
+    antardashas.push({
+      lord,
+      startDate: subStart,
+      endDate: subEnd,
+      current: now >= subStart && now < subEnd,
+    })
+    cursor = subEnd
+  }
+
+  return antardashas
 }
 
 function calculateVimshottariDasha(chart: ChartData, birthUtcDate: Date): DashaPeriod[] {
@@ -166,6 +201,7 @@ function calculateVimshottariDasha(chart: ChartData, birthUtcDate: Date): DashaP
       endDate,
       years,
       current: now >= startDate && now < endDate,
+      antardashas: calculateAntardashas(lord, startDate, years),
     })
     cursor = endDate
   }
@@ -173,30 +209,33 @@ function calculateVimshottariDasha(chart: ChartData, birthUtcDate: Date): DashaP
   return periods
 }
 
-// --- Ascendant / Lagna personality summary ---
+export interface ActiveDasha {
+  mahadashaLord: string
+  antardashaLord: string
+}
 
-const LAGNA_SUMMARY: Record<string, string> = {
-  Aries: 'With Aries rising, you come across as energetic, direct, and quick to act — a natural initiator who prefers leading to following, sometimes at the cost of patience.',
-  Taurus: 'With Taurus rising, you project calm, reliable strength — grounded, comfort-loving, and slow to change course once you commit to something.',
-  Gemini: 'With Gemini rising, you come across as curious, witty, and quick-minded — adaptable in conversation and energized by variety and new ideas.',
-  Cancer: 'With Cancer rising, you appear nurturing and emotionally attuned — protective of loved ones, home-oriented, and sensitive to the moods around you.',
-  Leo: 'With Leo rising, you carry natural warmth and presence — confident, generous, and drawn to recognition and leadership roles.',
-  Virgo: 'With Virgo rising, you come across as precise, practical, and detail-oriented — a careful analyzer who takes pride in doing things properly.',
-  Libra: 'With Libra rising, you project charm and diplomacy — a natural mediator who values balance, fairness, and pleasant surroundings.',
-  Scorpio: 'With Scorpio rising, you carry quiet intensity — private, perceptive, and resilient, with a strong will beneath a composed exterior.',
-  Sagittarius: 'With Sagittarius rising, you come across as optimistic and adventurous — drawn to big ideas, travel, and philosophical exploration.',
-  Capricorn: 'With Capricorn rising, you project seriousness and ambition — disciplined, patient, and focused on long-term achievement.',
-  Aquarius: 'With Aquarius rising, you come across as independent and original — drawn to unconventional ideas and improving things for the collective.',
-  Pisces: 'With Pisces rising, you carry a gentle, imaginative presence — intuitive, empathetic, and inclined toward art or spirituality.',
+export function findActiveDasha(periods: DashaPeriod[], date: Date): ActiveDasha | null {
+  const mahadasha = periods.find((p) => date >= p.startDate && date < p.endDate)
+  if (!mahadasha) return null
+
+  const antardasha = mahadasha.antardashas.find((a) => date >= a.startDate && date < a.endDate)
+  if (!antardasha) return null
+
+  return { mahadashaLord: mahadasha.lord, antardashaLord: antardasha.lord }
 }
 
 // --- Public API ---
+
+export interface LagnaSummary {
+  signName: string
+  trait: string
+}
 
 export interface Interpretations {
   planetInterpretations: PlanetInterpretation[]
   doshas: DoshaResult[]
   dashaPeriods: DashaPeriod[]
-  lagnaSummary: string
+  lagnaSummary: LagnaSummary
 }
 
 export function calculateInterpretations(chart: ChartData, birthUtcDate: Date): Interpretations {
@@ -204,6 +243,6 @@ export function calculateInterpretations(chart: ChartData, birthUtcDate: Date): 
     planetInterpretations: chart.planets.map(interpretPlanet),
     doshas: [detectMangalDosha(chart), detectKaalSarpDosha(chart)],
     dashaPeriods: calculateVimshottariDasha(chart, birthUtcDate),
-    lagnaSummary: LAGNA_SUMMARY[chart.ascendant.signName],
+    lagnaSummary: { signName: chart.ascendant.signName, trait: SIGN_TRAIT[chart.ascendant.signName] },
   }
 }

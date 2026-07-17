@@ -7,6 +7,7 @@ import ChartDebugPanel from './components/ChartDebugPanel'
 import KundaliChart from './components/kundali/KundaliChart'
 import KundaliReading from './components/KundaliReading'
 import Interpretations from './components/Interpretations'
+import PredictiveQA from './components/PredictiveQA'
 import { calculateChart } from './services/astrologyEngine'
 import type { BirthDetails } from './types'
 
@@ -41,6 +42,9 @@ function App() {
         {chart && <KundaliReading chart={chart} />}
         {chart && birthDetails && (
           <Interpretations chart={chart} birthUtcDate={birthDetails.utcDate} />
+        )}
+        {chart && birthDetails && (
+          <PredictiveQA chart={chart} birthUtcDate={birthDetails.utcDate} />
         )}
         {chart && <ChartDebugPanel chart={chart} />}
       </main>
