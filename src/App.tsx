@@ -1,12 +1,19 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import BirthDetailsForm from './components/BirthDetailsForm'
 import BirthResultPanel from './components/BirthResultPanel'
+import ChartDebugPanel from './components/ChartDebugPanel'
+import { calculateChart } from './services/astrologyEngine'
 import type { BirthDetails } from './types'
 
 function App() {
   const [birthDetails, setBirthDetails] = useState<BirthDetails | null>(null)
+
+  const chart = useMemo(
+    () => (birthDetails ? calculateChart(birthDetails) : null),
+    [birthDetails],
+  )
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -27,6 +34,7 @@ function App() {
         </div>
 
         {birthDetails && <BirthResultPanel details={birthDetails} />}
+        {chart && <ChartDebugPanel chart={chart} />}
       </main>
 
       <Footer />
