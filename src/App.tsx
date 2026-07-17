@@ -6,6 +6,7 @@ import BirthResultPanel from './components/BirthResultPanel'
 import ChartDebugPanel from './components/ChartDebugPanel'
 import KundaliChart from './components/kundali/KundaliChart'
 import KundaliReading from './components/KundaliReading'
+import Interpretations from './components/Interpretations'
 import { calculateChart } from './services/astrologyEngine'
 import type { BirthDetails } from './types'
 
@@ -38,6 +39,9 @@ function App() {
         {birthDetails && <BirthResultPanel details={birthDetails} />}
         {chart && <KundaliChart chart={chart} />}
         {chart && <KundaliReading chart={chart} />}
+        {chart && birthDetails && (
+          <Interpretations chart={chart} birthUtcDate={birthDetails.utcDate} />
+        )}
         {chart && <ChartDebugPanel chart={chart} />}
       </main>
 
