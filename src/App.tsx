@@ -4,6 +4,7 @@ import Footer from './components/Footer'
 import CookieConsent from './components/CookieConsent'
 import TrackedSection from './components/TrackedSection'
 import BirthDetailsForm from './components/BirthDetailsForm'
+import MatchKundliCTA from './components/MatchKundliCTA'
 import BirthResultPanel from './components/BirthResultPanel'
 import ChartDebugPanel from './components/ChartDebugPanel'
 import KundaliChart from './components/kundali/KundaliChart'
@@ -42,6 +43,10 @@ function App() {
             <BirthDetailsForm onSubmit={setBirthDetails} />
           </div>
         </div>
+
+        <TrackedSection name="match_kundli_cta">
+          <MatchKundliCTA />
+        </TrackedSection>
 
         {birthDetails && (
           <TrackedSection name="birth_result">
