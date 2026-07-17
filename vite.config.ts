@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/AstroBot/',
+  // Relative base so assets work on the astrobot.life custom domain root
+  base: './',
   plugins: [react()],
 })
