@@ -3,6 +3,7 @@ import { Loader2, MapPin, Search } from 'lucide-react'
 import { useDebouncedValue } from '../hooks/useDebouncedValue'
 import { geocodeCity, type GeocodeResult } from '../utils/geocoding'
 import { getTimeZoneForCoords, getUtcOffsetMinutes, zonedTimeToUtc } from '../utils/timezone'
+import { trackEvent } from '../utils/analytics'
 import type { BirthDetails } from '../types'
 
 interface Props {
@@ -65,6 +66,7 @@ export default function BirthDetailsForm({ onSubmit }: Props) {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setFormError(null)
+    trackEvent('generate_kundali_click')
 
     if (!dateStr) {
       setFormError('Please enter a birth date.')
@@ -97,6 +99,7 @@ export default function BirthDetailsForm({ onSubmit }: Props) {
       utcOffsetMinutes,
     }
 
+    trackEvent('generate_kundali_success')
     setIsGenerating(true)
     setTimeout(() => {
       onSubmit(details)

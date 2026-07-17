@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import Header from './components/Header'
 import Footer from './components/Footer'
+import CookieConsent from './components/CookieConsent'
 import BirthDetailsForm from './components/BirthDetailsForm'
 import BirthResultPanel from './components/BirthResultPanel'
 import ChartDebugPanel from './components/ChartDebugPanel'
@@ -54,6 +55,7 @@ function App() {
       </main>
 
       <Footer />
+      <CookieConsent />
     </div>
   )
 }
