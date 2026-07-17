@@ -18,6 +18,7 @@ export default function BirthDetailsForm({ onSubmit }: Props) {
   const [isSearching, setIsSearching] = useState(false)
   const [searchError, setSearchError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
+  const [isGenerating, setIsGenerating] = useState(false)
 
   const debouncedQuery = useDebouncedValue(cityQuery, 400)
 
@@ -85,7 +86,7 @@ export default function BirthDetailsForm({ onSubmit }: Props) {
     const utcDate = zonedTimeToUtc(year, month, day, hour, minute, timeZone)
     const utcOffsetMinutes = getUtcOffsetMinutes(utcDate, timeZone)
 
-    onSubmit({
+    const details: BirthDetails = {
       dateStr,
       timeStr,
       displayName: selectedLocation.displayName,
@@ -94,7 +95,13 @@ export default function BirthDetailsForm({ onSubmit }: Props) {
       timeZone,
       utcDate,
       utcOffsetMinutes,
-    })
+    }
+
+    setIsGenerating(true)
+    setTimeout(() => {
+      onSubmit(details)
+      setIsGenerating(false)
+    }, 5000)
   }
 
   return (
@@ -184,9 +191,11 @@ export default function BirthDetailsForm({ onSubmit }: Props) {
 
       <button
         type="submit"
-        className="w-full rounded-lg bg-gradient-to-r from-mystic-500 to-gold-500 px-4 py-2.5 font-medium text-cosmic-950 transition-opacity hover:opacity-90"
+        disabled={isGenerating}
+        className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-mystic-500 to-gold-500 px-4 py-2.5 font-medium text-cosmic-950 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        Generate Kundali
+        {isGenerating && <Loader2 className="h-4 w-4 animate-spin" />}
+        {isGenerating ? 'Generating Kundali...' : 'Generate Kundali'}
       </button>
     </form>
   )

@@ -13,10 +13,32 @@
   --color-gold-400: #e6c85e;
 }
 
+/* Light theme: overrides the same token set so every existing
+   bg-cosmic, text-mystic, text-gold utility repaints without
+   touching each component. Toggled via a .light class on the html element. */
+:root.light {
+  --color-cosmic-950: #f6f4fb;
+  --color-cosmic-900: #ffffff;
+  --color-cosmic-800: #eee8fa;
+  --color-cosmic-700: #dcd2f0;
+  --color-cosmic-600: #c3b3e6;
+  --color-mystic-500: #9333ea;
+  --color-mystic-400: #7e22ce;
+  --color-mystic-300: #3b0764;
+  --color-gold-500: #a8790a;
+  --color-gold-400: #92720a;
+}
+
 body {
   @apply bg-cosmic-950 text-mystic-300;
   background-image:
     radial-gradient(ellipse 80% 50% at 50% -20%, rgba(168, 85, 247, 0.15), transparent),
     radial-gradient(ellipse 60% 40% at 80% 100%, rgba(212, 175, 55, 0.08), transparent);
   min-height: 100vh;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body,
+body * {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }

@@ -70,7 +70,7 @@ export default function KundaliReading({ chart }: Props) {
             <dt className="text-[11px] tracking-wide text-mystic-400/70 uppercase">
               {row.label}
             </dt>
-            <dd className="mt-1 text-sm font-medium text-[#e6c85e]">{row.value}</dd>
+            <dd className="mt-1 text-sm font-medium text-gold-400">{row.value}</dd>
           </div>
         ))}
       </dl>

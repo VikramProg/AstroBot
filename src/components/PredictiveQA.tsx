@@ -35,7 +35,7 @@ const FACTOR_TEMPLATE: Record<string, string> = {
 }
 
 const VERDICT_STYLE: Record<string, string> = {
-  Favorable: 'border-[#e6c85e]/60 bg-[#e6c85e]/10 text-[#e6c85e]',
+  Favorable: 'border-gold-400/60 bg-gold-400/10 text-gold-400',
   Mixed: 'border-cosmic-600 bg-cosmic-800 text-mystic-200',
   'Exercise Caution': 'border-red-500/50 bg-red-500/10 text-red-300',
 }
@@ -89,7 +89,7 @@ export default function PredictiveQA({ chart, birthUtcDate }: Props) {
               onClick={() => setCategory(c)}
               className={`rounded-lg border px-4 py-2 text-sm transition ${
                 category === c
-                  ? 'border-[#e6c85e]/60 bg-[#e6c85e]/10 text-[#e6c85e]'
+                  ? 'border-gold-400/60 bg-gold-400/10 text-gold-400'
                   : 'border-cosmic-700/40 bg-cosmic-950/40 text-mystic-300 hover:border-cosmic-600'
               }`}
             >

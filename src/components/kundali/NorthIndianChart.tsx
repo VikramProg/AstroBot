@@ -32,13 +32,13 @@ export default function NorthIndianChart({ chart }: Props) {
       <polygon
         points={toPointsAttr(NORTH_INDIAN_OUTER_SQUARE)}
         fill="none"
-        stroke="#c084fc"
+        stroke="var(--color-mystic-400)"
         strokeWidth={2}
       />
       <polygon
         points={toPointsAttr(NORTH_INDIAN_DIAMOND)}
         fill="none"
-        stroke="#c084fc"
+        stroke="var(--color-mystic-400)"
         strokeWidth={2}
       />
       {NORTH_INDIAN_DIAGONALS.map(([from, to], i) => (
@@ -48,7 +48,7 @@ export default function NorthIndianChart({ chart }: Props) {
           y1={from[1]}
           x2={to[0]}
           y2={to[1]}
-          stroke="#c084fc"
+          stroke="var(--color-mystic-400)"
           strokeWidth={2}
         />
       ))}
@@ -79,11 +79,11 @@ export default function NorthIndianChart({ chart }: Props) {
 
         return (
           <g key={house}>
-            <text x={cx} y={signLabelY} textAnchor="middle" fontSize={headerFontSize} fill="#a855f7" opacity={0.7}>
+            <text x={cx} y={signLabelY} textAnchor="middle" fontSize={headerFontSize} fill="var(--color-mystic-500)" opacity={0.7}>
               {houseSign}
             </text>
             {ascLabelY !== null && (
-              <text x={cx} y={ascLabelY} textAnchor="middle" fontSize={headerFontSize} fill="#d4af37" fontWeight={600}>
+              <text x={cx} y={ascLabelY} textAnchor="middle" fontSize={headerFontSize} fill="var(--color-gold-500)" fontWeight={600}>
                 ASC
               </text>
             )}
@@ -94,7 +94,7 @@ export default function NorthIndianChart({ chart }: Props) {
                 y={y + rowIdx * planetLineHeight}
                 textAnchor="middle"
                 fontSize={fontSize}
-                fill="#e6c85e"
+                fill="var(--color-gold-400)"
                 fontWeight={500}
               >
                 {row.join('  ')}

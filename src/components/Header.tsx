@@ -1,4 +1,5 @@
 import { Moon, Sparkles } from 'lucide-react'
+import ThemeToggle from './ThemeToggle'
 
 export default function Header() {
   return (
@@ -15,9 +16,12 @@ export default function Header() {
             <p className="text-xs text-mystic-400/70">Vedic Astrology Engine</p>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-gold-400/80">
-          <Sparkles className="h-3.5 w-3.5" />
-          <span>Calculated 100% in your browser</span>
+        <div className="flex items-center gap-4">
+          <div className="hidden items-center gap-1.5 text-xs text-gold-400/80 sm:flex">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Calculated 100% in your browser</span>
+          </div>
+          <ThemeToggle />
         </div>
       </div>
     </header>

@@ -38,7 +38,7 @@ export default function SouthIndianChart({ chart }: Props) {
           y1={i * CELL}
           x2={SOUTH_INDIAN_GRID_SIZE}
           y2={i * CELL}
-          stroke="#c084fc"
+          stroke="var(--color-mystic-400)"
           strokeWidth={2}
         />
       ))}
@@ -49,7 +49,7 @@ export default function SouthIndianChart({ chart }: Props) {
           y1={0}
           x2={i * CELL}
           y2={SOUTH_INDIAN_GRID_SIZE}
-          stroke="#c084fc"
+          stroke="var(--color-mystic-400)"
           strokeWidth={2}
         />
       ))}
@@ -61,7 +61,7 @@ export default function SouthIndianChart({ chart }: Props) {
           y={row * CELL}
           width={CELL}
           height={CELL}
-          fill="#13111f"
+          fill="var(--color-cosmic-800)"
         />
       ))}
       <text
@@ -70,7 +70,7 @@ export default function SouthIndianChart({ chart }: Props) {
         textAnchor="middle"
         dominantBaseline="middle"
         fontSize={14}
-        fill="#a855f7"
+        fill="var(--color-mystic-500)"
         opacity={0.5}
       >
         AstroBot
@@ -101,7 +101,7 @@ export default function SouthIndianChart({ chart }: Props) {
               x={col * CELL + 6}
               y={row * CELL + 14}
               fontSize={headerFontSize}
-              fill="#a855f7"
+              fill="var(--color-mystic-500)"
               opacity={0.7}
             >
               {signAbbreviation(sign)}
@@ -112,7 +112,7 @@ export default function SouthIndianChart({ chart }: Props) {
                 y={row * CELL + 14}
                 textAnchor="end"
                 fontSize={headerFontSize}
-                fill="#d4af37"
+                fill="var(--color-gold-500)"
                 fontWeight={600}
               >
                 ASC
@@ -125,7 +125,7 @@ export default function SouthIndianChart({ chart }: Props) {
                 y={signLabelY + headerLineHeight + rowIdx * planetLineHeight}
                 textAnchor="middle"
                 fontSize={fontSize}
-                fill="#e6c85e"
+                fill="var(--color-gold-400)"
                 fontWeight={500}
               >
                 {planetRow.join('  ')}

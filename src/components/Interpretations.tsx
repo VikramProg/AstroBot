@@ -37,12 +37,12 @@ function DashaRow({ period, t }: { period: DashaPeriod; t: (term: string) => str
     <div
       className={`flex items-center justify-between rounded-lg border px-4 py-2 text-sm ${
         period.current
-          ? 'border-[#e6c85e]/60 bg-[#e6c85e]/10'
+          ? 'border-gold-400/60 bg-gold-400/10'
           : 'border-cosmic-700/40 bg-cosmic-950/40'
       }`}
     >
       <span className="font-medium text-mystic-200">
-        {t(period.lord)} {period.current && <span className="text-xs text-[#e6c85e]">({t('current')})</span>}
+        {t(period.lord)} {period.current && <span className="text-xs text-gold-400">({t('current')})</span>}
       </span>
       <span className="text-xs text-mystic-400/70">
         {formatDate(period.startDate)} – {formatDate(period.endDate)}
@@ -105,13 +105,13 @@ export default function Interpretations({ chart, birthUtcDate }: Props) {
               key={dosha.name}
               className={`rounded-lg border px-4 py-3 text-sm ${
                 dosha.present
-                  ? 'border-[#e6c85e]/50 bg-[#e6c85e]/5'
+                  ? 'border-gold-400/50 bg-gold-400/5'
                   : 'border-cosmic-700/40 bg-cosmic-950/40'
               }`}
             >
               <div className="mb-1 flex items-center justify-between">
                 <span className="font-medium text-mystic-200">{t(dosha.name)}</span>
-                <span className={dosha.present ? 'text-[#e6c85e]' : 'text-mystic-400/60'}>
+                <span className={dosha.present ? 'text-gold-400' : 'text-mystic-400/60'}>
                   {dosha.present ? t('Present') : t('Not present')}
                 </span>
               </div>
