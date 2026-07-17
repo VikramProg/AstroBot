@@ -1,5 +1,6 @@
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from '../hooks/useTheme'
+import { trackEvent } from '../utils/analytics'
 
 export default function ThemeToggle() {
   const { theme, toggleTheme } = useTheme()
@@ -11,7 +12,10 @@ export default function ThemeToggle() {
       role="switch"
       aria-checked={isLight}
       aria-label="Toggle light / dark theme"
-      onClick={toggleTheme}
+      onClick={() => {
+        trackEvent('theme_toggle', { theme: isLight ? 'dark' : 'light' })
+        toggleTheme()
+      }}
       className="relative flex h-8 w-16 items-center rounded-full border border-cosmic-600 bg-cosmic-800 px-1 transition-colors"
     >
       <span

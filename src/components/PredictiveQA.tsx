@@ -3,6 +3,7 @@ import type { ChartData } from '../services/astrologyEngine'
 import { calculateInterpretations } from '../services/interpretations'
 import { answerQuestion, type PredictionCategory, type Timeframe } from '../services/predictions'
 import { LANGUAGES, translate, type LangCode } from '../services/translations'
+import { trackEvent } from '../utils/analytics'
 
 interface Props {
   chart: ChartData
@@ -60,7 +61,10 @@ export default function PredictiveQA({ chart, birthUtcDate }: Props) {
           {t('Language')}
           <select
             value={lang}
-            onChange={(e) => setLang(e.target.value as LangCode)}
+            onChange={(e) => {
+              trackEvent('language_change', { component: 'predictive_qa', lang: e.target.value })
+              setLang(e.target.value as LangCode)
+            }}
             className="rounded-md border border-cosmic-600 bg-cosmic-800 px-2 py-1 text-xs text-mystic-200 focus:outline-none"
           >
             {LANGUAGES.map(({ code, label }) => (
@@ -86,7 +90,10 @@ export default function PredictiveQA({ chart, birthUtcDate }: Props) {
             <button
               key={c}
               type="button"
-              onClick={() => setCategory(c)}
+              onClick={() => {
+                trackEvent('predictive_category_select', { category: c })
+                setCategory(c)
+              }}
               className={`rounded-lg border px-4 py-2 text-sm transition ${
                 category === c
                   ? 'border-gold-400/60 bg-gold-400/10 text-gold-400'
@@ -105,7 +112,10 @@ export default function PredictiveQA({ chart, birthUtcDate }: Props) {
         </label>
         <select
           value={timeframe}
-          onChange={(e) => setTimeframe(e.target.value as Timeframe)}
+          onChange={(e) => {
+            trackEvent('predictive_timeframe_select', { timeframe: e.target.value })
+            setTimeframe(e.target.value as Timeframe)
+          }}
           className="rounded-md border border-cosmic-600 bg-cosmic-800 px-3 py-2 text-sm text-mystic-200 focus:outline-none"
         >
           {TIMEFRAMES.map((tf) => (

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ChartData } from '../services/astrologyEngine'
 import { calculatePanchang } from '../services/panchang'
 import { LANGUAGES, translate, type LangCode } from '../services/translations'
+import { trackEvent } from '../utils/analytics'
 
 interface Props {
   chart: ChartData
@@ -49,7 +50,10 @@ export default function KundaliReading({ chart }: Props) {
           {t('Language')}
           <select
             value={lang}
-            onChange={(e) => setLang(e.target.value as LangCode)}
+            onChange={(e) => {
+              trackEvent('language_change', { component: 'kundali_reading', lang: e.target.value })
+              setLang(e.target.value as LangCode)
+            }}
             className="rounded-md border border-cosmic-600 bg-cosmic-800 px-2 py-1 text-xs text-mystic-200 focus:outline-none"
           >
             {LANGUAGES.map(({ code, label }) => (

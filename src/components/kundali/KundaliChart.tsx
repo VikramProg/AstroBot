@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ChartData } from '../../services/astrologyEngine'
 import NorthIndianChart from './NorthIndianChart'
 import SouthIndianChart from './SouthIndianChart'
+import { trackEvent } from '../../utils/analytics'
 
 interface Props {
   chart: ChartData
@@ -21,7 +22,10 @@ export default function KundaliChart({ chart }: Props) {
         <div className="flex rounded-lg border border-cosmic-600 bg-cosmic-800 p-1 text-xs">
           <button
             type="button"
-            onClick={() => setStyle('north')}
+            onClick={() => {
+              trackEvent('chart_style_change', { style: 'north' })
+              setStyle('north')
+            }}
             className={`rounded-md px-3 py-1 transition-colors ${
               style === 'north'
                 ? 'bg-mystic-500 text-cosmic-950'
@@ -32,7 +36,10 @@ export default function KundaliChart({ chart }: Props) {
           </button>
           <button
             type="button"
-            onClick={() => setStyle('south')}
+            onClick={() => {
+              trackEvent('chart_style_change', { style: 'south' })
+              setStyle('south')
+            }}
             className={`rounded-md px-3 py-1 transition-colors ${
               style === 'south'
                 ? 'bg-mystic-500 text-cosmic-950'

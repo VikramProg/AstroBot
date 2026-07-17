@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import CookieConsent from './components/CookieConsent'
+import TrackedSection from './components/TrackedSection'
 import BirthDetailsForm from './components/BirthDetailsForm'
 import BirthResultPanel from './components/BirthResultPanel'
 import ChartDebugPanel from './components/ChartDebugPanel'
@@ -11,10 +12,13 @@ import KundaliPdfExport from './components/KundaliPdfExport'
 import Interpretations from './components/Interpretations'
 import PredictiveQA from './components/PredictiveQA'
 import { calculateChart } from './services/astrologyEngine'
+import { useScrollDepthTracking } from './hooks/useScrollDepthTracking'
 import type { BirthDetails } from './types'
 
 function App() {
   const [birthDetails, setBirthDetails] = useState<BirthDetails | null>(null)
+
+  useScrollDepthTracking()
 
   const chart = useMemo(
     () => (birthDetails ? calculateChart(birthDetails) : null),
@@ -39,17 +43,35 @@ function App() {
           </div>
         </div>
 
-        {birthDetails && <BirthResultPanel details={birthDetails} />}
-        {chart && <KundaliChart chart={chart} />}
-        {chart && <KundaliReading chart={chart} />}
-        {chart && birthDetails && (
-          <KundaliPdfExport chart={chart} birthDetails={birthDetails} />
+        {birthDetails && (
+          <TrackedSection name="birth_result">
+            <BirthResultPanel details={birthDetails} />
+          </TrackedSection>
+        )}
+        {chart && (
+          <TrackedSection name="kundali_chart">
+            <KundaliChart chart={chart} />
+          </TrackedSection>
+        )}
+        {chart && (
+          <TrackedSection name="kundali_reading">
+            <KundaliReading chart={chart} />
+          </TrackedSection>
         )}
         {chart && birthDetails && (
-          <Interpretations chart={chart} birthUtcDate={birthDetails.utcDate} />
+          <TrackedSection name="pdf_export">
+            <KundaliPdfExport chart={chart} birthDetails={birthDetails} />
+          </TrackedSection>
         )}
         {chart && birthDetails && (
-          <PredictiveQA chart={chart} birthUtcDate={birthDetails.utcDate} />
+          <TrackedSection name="interpretations">
+            <Interpretations chart={chart} birthUtcDate={birthDetails.utcDate} />
+          </TrackedSection>
+        )}
+        {chart && birthDetails && (
+          <TrackedSection name="predictive_qa">
+            <PredictiveQA chart={chart} birthUtcDate={birthDetails.utcDate} />
+          </TrackedSection>
         )}
         {chart && <ChartDebugPanel chart={chart} />}
       </main>

@@ -1,5 +1,6 @@
 import { Moon, Sparkles } from 'lucide-react'
 import ThemeToggle from './ThemeToggle'
+import { trackEvent } from '../utils/analytics'
 
 function TwitterBirdIcon({ className }: { className?: string }) {
   return (
@@ -35,6 +36,7 @@ export default function Header() {
             rel="noopener noreferrer"
             title="X (Twitter) Profile"
             className="p-1"
+            onClick={() => trackEvent('social_link_click', { platform: 'twitter' })}
           >
             <TwitterBirdIcon className="h-4 w-4 text-mystic-400/70 transition-colors hover:text-gold-400" />
           </a>
